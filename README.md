@@ -45,7 +45,7 @@ GPIB addresses are the defaults and can be changed with options (`--help`).
 | Instrument | GPIB | Used for |
 | --- | --- | --- |
 | HP 8642A | 1 | 30 MHz reference level (alternatively Anritsu MG3700A) |
-| Anritsu MG3700A | 23 | low-frequency generator |
+| Anritsu MG3700A | 23 | VSG, up to 3 GHz |
 | HP 8671B | 26 | 2000-3600 MHz |
 | HP E4418 + 8481A | 18 | power meter, the reference |
 | Advantest R3261 / R3361 | 27 | unit under test |
