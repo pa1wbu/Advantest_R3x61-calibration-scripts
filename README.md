@@ -95,7 +95,7 @@ Run each script with `--simulate` first. Every run writes a log file and tagged 
 | Input attenuator switching accuracy (relative to 10 dB) | ±1.0 dB below 2.0 GHz; ±1.5 dB below 3.6 GHz |
 
 * Before the correction, the R3261B read 1.2 to 2.3 dB high at 3 GHz, outside the ±1.0 dB frequency response specification.
-* The R3361B result of about ±1 dB is at the limit of the ±1.0 dB frequency response specification and well inside the ±1.5 dB attenuator switching specification. The possible refinement to about ±0.3 dB would bring it comfortably inside both.
+* The R3361B results after the corrections from these scripts were applied (about ±1 dB) are at the limit of the ±1.0 dB frequency response specification and well inside the ±1.5 dB attenuator switching specification. The possible refinement to about ±0.3 dB would bring it comfortably inside both.
 * The method itself has an uncertainty of about ±0.2 dB (mismatch between sensor and analyser input, plus reproducibility). Treat the results as a check against the specification, not as a calibration certificate.
 
 ## Tracking generator (R3361B)
