@@ -36,7 +36,7 @@ def main():
     p.add_argument("--mg3700", type=int, default=23, help="Anritsu MG3700A GPIB address")
     p.add_argument("--lo-gen", choices=["mg3700a", "8642a"], default="mg3700a")
     p.add_argument("--split", type=int, default=2000,
-                   help="frequencies below this (MHz) use the low-frequency generator, the rest the 8671B "
+                   help="frequencies below this (MHz) use the MG3700A (VSG, up to 3 GHz), the rest the 8671B "
                         "(use e.g. --split 2700 to run 2000-2600 MHz on the MG3700A as a cross-check)")
     p.add_argument("--pm", type=int, default=18)
     p.add_argument("--loss", type=float, default=14.0, help="generator-to-analyser loss estimate, dB")
