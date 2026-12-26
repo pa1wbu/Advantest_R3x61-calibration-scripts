@@ -49,7 +49,7 @@ GPIB addresses are the defaults and can be changed with options (`--help`).
 | HP 8671B | 26 | 2000-3600 MHz |
 | HP E4418 + 8481A | 18 | power meter, the reference |
 | Advantest R3261 / R3361 | 27 | unit under test |
-| Efratom 10 MHz Rb standard | n/a | frequency reference for all generators and the analysers; calibrated against a GPSDO |
+| Efratom 10 MHz Rb standard | n/a | external reference for every instrument that has a reference input; calibrated against a GPSDO |
 
 Plus a precision 10 dB pad (Weinschel) on the generator output, a 2-way resistive splitter for `track` /
 `measure` / `verify`, and good cables. The splitter ratio is measured with `track`; the pad is part of the
@@ -99,7 +99,7 @@ Run each script with `--simulate` first. Every run writes a log file and tagged 
 * The R3361B results after the corrections from these scripts were applied (about ±1 dB) are at the limit of the ±1.0 dB frequency response specification and well inside the ±1.5 dB attenuator switching specification. The possible refinement to about ±0.3 dB would bring it comfortably inside both.
 * The method itself has an uncertainty of about ±0.2 dB (mismatch between sensor and analyser input, plus reproducibility). Treat the results as a check against the specification, not as a calibration certificate.
 * **Traceability, amplitude:** the HP 8481A power head has not been to a calibration lab since it left the factory. It was bought used and carries no calibration stickers. Its calibration factors are taken as correct, so the level results are not traceable to a standard, and the ±0.2 dB figure above does not include the power head's own uncertainty.
-* **Traceability, frequency:** all signal sources and the Advantest analysers are locked to an Efratom 10 MHz rubidium frequency standard, which has been calibrated against a GPSDO. Anything frequency related can be vouched for.
+* **Traceability, frequency:** every instrument with an external reference input (signal sources and the Advantest analysers) is locked to an Efratom 10 MHz rubidium frequency standard, which has been calibrated against a GPSDO. Anything frequency related can be vouched for.
 
 ## Tracking generator (R3361B)
 
