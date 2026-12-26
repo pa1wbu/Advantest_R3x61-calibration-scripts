@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+# run output (the scripts write tagged copies next to themselves)
+*.log
+tracking*.json
+measure_raw*.json
+corrections*.csv
+verify_results*.csv
+direct_results*.csv
+tgflat*.csv
+tgflat*.png
+tglevels.csv
+*.bin

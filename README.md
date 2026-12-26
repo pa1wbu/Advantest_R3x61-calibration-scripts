@@ -1,0 +1,134 @@
+# Advantest R3261 / R3361: attenuator correction data and tracking-generator check
+
+Python tools to measure, repair and verify the frequency-response correction data in the EEPROM of an
+Advantest R3261 / R3361 spectrum analyser, plus two scripts that measure the R3361 tracking generator (TG)
+with a power meter. Everything talks GPIB through PyVISA, and every script has a `--simulate` mode so you can
+try it without hardware.
+
+Written by Wilko, PA1WBU, together with Claude (Anthropic).
+
+## Background
+
+The R3261A / R3361A (to 2.6 GHz) can be turned into the B model (to 3.6 GHz) by changing the model code in the
+correction EEPROM. The frequency-response correction data above 2600 MHz is then missing: it holds zeros or a
+copy of the 2600 MHz value, because the factory never calibrated it for this frequency range. On an R3261B (originally an R3261A, modded to B) the analyser read
+1.2 to 2.3 dB too high at 3 GHz.
+
+The EEPROM (16 KB, CPU address 0x1A0000-0x1A3FFF) holds six blocks, one per input attenuator setting
+(0, 10 ... 50 dB), of 41 values each, one per grid frequency (0 Hz, 9 kHz, 20 kHz, 10 MHz, 30 MHz, then 100 to
+3600 MHz in 100 MHz steps). The unit is 0.001 dB and the value is **added** to the displayed level. A 16-bit
+checksum covers the table. The layout was derived from the firmware and the maintenance manual.
+
+The method: all errors are measured **relative to 30 MHz at the same attenuator setting**, using an HP E4418 +
+8481A power meter as the reference. The 20 dB setting is measured at every frequency; the other attenuator
+settings are measured as their difference from 20 dB at equal generator level. Checks at 2000 and 2600 MHz, which
+are factory-corrected, give a chain offset that is subtracted.
+
+## Scripts
+
+| Script | What it does |
+| --- | --- |
+| `r3261_measure.py` | `selftest`, `track` (splitter ratio R(f)), `measure` (analyser errors, writes `corrections.csv`), `recompute` |
+| `r3261_eeprom_tool.py` | Offline EEPROM image tool: `check`, `patch` (apply `corrections.csv`, fix checksum), `diff`, `writelist`, `split` |
+| `r3261_gpib_eeprom.py` | Backup, write and verify the EEPROM over GPIB with the instrument's memory commands |
+| `r3261_verify.py` | After the write: measure the analyser against the meter again (splitter method) |
+| `r3261_direct.py` | Independent check without the splitter: sensor and analyser on the same cable end, one after the other |
+| `r3261_compare_raw.py` | Compare two `measure_raw.json` runs point by point to see what is reproducible |
+| `r3361_tgflat.py` | R3361 tracking generator flatness with the power meter (zero span, stepped centre frequency) |
+| `r3361_tglevels.py` | TG level-control test: does the output follow the level setting at each frequency? |
+| `docs/make_tg_plot.py` | Redraws the TG plot from the CSV files in `data/` |
+
+## Bench
+
+GPIB addresses are the defaults and can be changed with options (`--help`).
+
+| Instrument | GPIB | Used for |
+| --- | --- | --- |
+| HP 8642A | 1 | 30 MHz reference level (alternatively Anritsu MG3700A) |
+| Anritsu MG3700A | 23 | low-frequency generator |
+| HP 8671B | 26 | 2000-3600 MHz |
+| HP E4418 + 8481A | 18 | power meter, the reference |
+| Advantest R3261 / R3361 | 27 | unit under test |
+
+Plus a precision 10 dB pad (Weinschel) on the generator output, a 2-way resistive splitter for `track` /
+`measure` / `verify`, and good cables. The splitter ratio is measured with `track`; the pad is part of the
+generator side so that both splitter arms see the same signal.
+
+## Procedure
+
+1. Back up the EEPROM, twice if you like. Keep the file safe.
+   `python r3261_gpib_eeprom.py backup --out backup.bin`
+2. Check the bench: `python r3261_measure.py selftest`
+3. Measure the splitter ratio: `python r3261_measure.py track`
+4. Measure the analyser: `python r3261_measure.py measure` (writes `corrections.csv`)
+5. Patch the image and check it:
+   `python r3261_eeprom_tool.py patch backup.bin new.bin --csv corrections.csv`
+   `python r3261_eeprom_tool.py check new.bin`
+   `python r3261_eeprom_tool.py diff backup.bin new.bin`
+6. Write it: `python r3261_gpib_eeprom.py write new.bin --backup backup.bin`
+7. Power-cycle the analyser and check that it starts up normally.
+8. Verify: `python r3261_verify.py`, and independently `python r3261_direct.py --loss 11`
+
+To undo a write, take a fresh backup of the current state and write the original `backup.bin` as the image.
+
+Run each script with `--simulate` first. Every run writes a log file and tagged copies of its result files
+(`<command>_<model>_<serial>_<date>...`) so earlier runs are never overwritten.
+
+> **Warning.** Step 6 writes to the instrument's calibration EEPROM. The script only writes the changed words in
+> 0x0000-0x0521, writes the checksum last, refuses to run unless the live EEPROM equals your backup, and never
+> touches the model code or option words. Even so: use it at your own risk and keep the backup.
+
+## Results
+
+* **R3261B (originally an R3261A, modded to B):** 2700-3600 MHz data measured and written; the error at 3 GHz was
+  1.2 to 2.3 dB high before.
+* **R3361B (originally an R3361A, modded to B):** measured, patched and verified within about
+  ±1 dB with the power meter; the shape of the correction repeats to a few hundredths of a dB where the
+  connections were good. This unit has a history of repairs (damaged screws, rebuilt tracking generator), so its
+  original EEPROM contents were not trusted either.
+
+## Tracking generator (R3361B)
+
+`r3361_tgflat.py` puts the analyser in zero span and steps its centre frequency, so the TG puts out a CW signal at
+that frequency; the E4418 reads it through a 6 dB pad. `r3361_tglevels.py` repeats this at several level settings.
+Specification: R3361A TG to 2.6 GHz, R3361B to 3.6 GHz; flatness ±0.7 dB to 1 GHz and ±2.0 dB overall.
+
+![TG output versus frequency and level test](docs/r3361b_tg_plot.png)
+
+* The output falls smoothly from about +0.6 dBm at 1-2 GHz to -1.5 dBm at 2.9 GHz, then steeply to -13.2 dBm at
+  3.6 GHz.
+* Relative to the 30 MHz level (+0.17 dBm) the TG is within ±2.0 dB up to about 2.9 GHz; above that it is out of
+  spec (13.4 dB at 3.6 GHz).
+* Up to 2.9 GHz the output follows the level setting, so the ALC works. Above 3.0 GHz it no longer does, and from
+  3.3 GHz up the output is the same at every setting.
+* **Cause not established:** The TG of this unit was rebuilt (the two GaAs power FET stages replaced by MMICs). A MMIC
+  gain tilt of about 2 dB does not explain a 13 dB loss that starts sharply at 2.9 GHz. Other candidates: mixer
+  drive from the YTO, the mixer/output module, the low-pass filter, or an A-model circuit never meant to work
+  above 2.6 GHz. No unmodified R3361A TG was available to compare. An original R3361B has its TG output labeled with 3.6 GHz.
+
+Where the TG calibration (if any) is stored is unknown; it is not in the main EEPROM.
+
+Raw data: `data/`. Usage: `python r3361_tgflat.py --level 0 --pad 6 --start 1800 --stop 3600 --step 20`, then
+`python r3361_tglevels.py --pad 6`.
+
+## GPIB notes
+
+* TG codes (instruction manual tables 7-2 and 7-3, confirmed on the instrument): `TG` / `TG?`, `TGL-10DB` / `TGL?`,
+  `ZS` (zero span, `SPM?` returns 3).
+* Undocumented memory commands: `$[R/W][M/S][B/W/L][H][ADDRESS],[DATA]`. These scripts only use word access to
+  main memory, `$RMWH` and `$WMWH`. The `S` variant is unknown; avoid it.
+* The correction EEPROM is at 0x1A0000; the battery-backed SRAM at 0x180000 holds the user calibrations and
+  SAVE/RECALL data.
+
+## Requirements
+
+Python 3.8 or newer, `pyvisa` with a working VISA backend and GPIB adapter (developed with a Keysight 82357B), and
+optionally `matplotlib` for the plots (`pip install -r requirements.txt`).
+
+## Credits
+
+The undocumented memory commands come from the Advantest group on groups.io. Written with Claude (Anthropic).
+
+## License
+
+BSD 2-Clause, see `LICENSE`.
