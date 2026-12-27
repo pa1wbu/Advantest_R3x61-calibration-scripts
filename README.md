@@ -28,6 +28,29 @@ The method: all errors are measured **relative to 30 MHz at the same attenuator 
 settings are measured as their difference from 20 dB at equal generator level. Checks at 2000 and 2600 MHz, which
 are factory-corrected, give a chain offset that is subtracted.
 
+## Model code and option words
+
+Besides the correction data, the end of the EEPROM holds the model code and a row of option words (offsets 0x3FD0-0x3FF3,
+outside the checksum). A word set to its code enables the option; `0000` means off. The scripts never write to these words.
+
+| Offset | Meaning | Code | R3261 image | R3361 image | Status |
+| --- | --- | --- | --- | --- | --- |
+| 0x3FD0 | Format marker, "new format" (41 words per block) | 1111 | 1111 | 1111 | verified |
+| 0x3FE0 | Model code, high word (don't change) | 0003 | 0003 | 0003 | verified |
+| 0x3FE2 | Model code, low word: 261A/B or 361A/B | 261B / 361B | 261B | 361B | verified |
+| 0x3FE4 | Controller board: set to 1111 only if the board is installed, otherwise the analyser freezes at boot | 1111 | 0000 | 0000 | unverified |
+| 0x3FE6 | OBW/ADJ option | 2222 | 2222 | 2222 | verified |
+| 0x3FE8 | Gated sweep (hardware option?) | 3333 | 0000 | 0000 | unverified |
+| 0x3FEA | Serial I/O (hardware option) | 4444 | 0000 | 0000 | unverified |
+| 0x3FEC | Preselector (hardware option); whether it exists in this hardware generation is unverified | 5555 | 0000 | 0000 | unverified |
+| 0x3FEE | New synthesizer (don't change) | 6666 | 6666 | 0000 | unverified |
+| 0x3FF0 | Printer option? | 7777 | 0000 | 0000 | unverified |
+| 0x3FF2 | Multi marker option | 8888 | 8888 | 8888 | verified |
+
+The marker, model code, OBW/ADJ and multi marker are verified (firmware analysis, or the option was enabled by hand and
+tested). The other meanings come from chick0n's EEVblog post "Hacking the Advantest R3*61 Spectrum Analyzers" (Aug 2013)
+and are not verified here. The R3261 image also has a few unidentified bytes at 0x3FF4-0x3FFF.
+
 ## Scripts
 
 | Script | What it does |
