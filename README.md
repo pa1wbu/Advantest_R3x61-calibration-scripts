@@ -175,7 +175,7 @@ Specification: R3361A TG to 2.6 GHz, R3361B to 3.6 GHz; flatness ±0.7 dB to 1 G
   calibration change can fix this, because neither the EEPROM nor the firmware holds any TG level or flatness data (see
   [docs/tg_calibration_findings.md](docs/tg_calibration_findings.md)). The ALC control voltage has not been probed, so
   "out of range" is an inference from the measured behaviour.
-  What is known about the original: a repair thread on an R3361A and a schematic found on the web show two MAR-7 MMICs
+  What is known about the original: a [repair thread on an R3361A](https://www.eevblog.com/forum/testgear/advantest-r3361a-spec-an-tg-output-10db-low-help!/msg511319/#msg511319) with the output amplifier schematic shows two MAR-7 MMICs
   followed by three GaAs FET stages (Q1 2SK878, Q3 2SK571 and the output stage Q5, an NEC NE900075 in package 75). The
   manual's level chart shows +4, +18, +9 and +9 dB for U2, U1, Q1/2 and Q3/4, and "-7 dB" at Q5/6 and the low-pass filter
   (unclear which of the two carries it; the chart numbers also do not match the MAR-7 datasheet, so treat them with

@@ -113,7 +113,11 @@ The history is unknown; a likely sequence is a repair as a 2.6 GHz R3361A, later
   detector voltage, not the ALC control voltage. The control-voltage test point is the Q2 emitter on the ALC CONT
   board (section 6.3, p. 6-9). Probing J1-9 as well shows the detected level the loop is trying to hold.
 
-### Schematic details (output amplifier, found on the web; manual copyright, not reproduced here)
+### Schematic details (output amplifier BED-015986)
+
+The schematic was posted by a forum member in the EEVblog thread
+[Advantest R3361A spec an TG output 10dB low](https://www.eevblog.com/forum/testgear/advantest-r3361a-spec-an-tg-output-10db-low-help!/msg511319/#msg511319)
+(this repository only links to it and does not reproduce it). The notes below are read from that drawing.
 
 * Chain: IN, C28 (1 uF), U2, C1 (1 uF), U1, R3 (180 ohm) with C3 (3 pF) in parallel, C4, Q1, C8, Q3, C12, Q5, C16,
   THP219. The THP219 therefore follows Q5 directly, and the "-7 dB" in the manual's level chart is probably mostly the
