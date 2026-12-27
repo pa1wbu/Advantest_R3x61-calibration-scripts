@@ -57,28 +57,60 @@ stored correction could not produce it.
 
 ## 4. Conclusion and next steps
 
-The 3361B with the rebuilt TG (MMICs instead of the GaAs power FETs) has a hardware problem: the ALC loses
-control above about 2.9 GHz. No firmware or calibration change can fix it. "Out of range" is inferred from the
-measured behaviour; the ALC control voltage has not been probed.
+The 3361B with the rebuilt TG has a hardware problem: the ALC loses control above about 2.9 GHz. No firmware or
+calibration change can fix it. "Out of range" is inferred from the measured behaviour; the ALC control voltage has
+not been probed.
 
 Hardware as found: the signal path runs from the input at the bottom of the board to the output at the top, through
-the white ceramic filter to the TG N connector. The GaAs power FET stages were replaced by two MMICs. The first one, nearest the input, is marked V81, which matches the
-Mini-Circuits GVA-81+ (DC to 6 GHz, typically 10.0 dB gain at 2 GHz, 9.3 dB at 3 GHz, 8.7 dB at 4 GHz, P1dB about
-+19 dBm); the other marking is unreadable. The topmost power FET position, next to the ceramic filter, is bridged with
-copper foil, so the TG has one gain stage less than the original.
+the white ceramic filter to the TG N connector. The unit has two MMICs. The first one, nearest the input, is marked
+V81, which matches the Mini-Circuits GVA-81+ (DC to 6 GHz, typically 10.0 dB gain at 2 GHz, 9.3 dB at 3 GHz, 8.7 dB at
+4 GHz, P1dB about +19 dBm); the other marking is unreadable. The output stage position, next to the ceramic filter, is
+bridged with copper foil. The history is unknown; a likely sequence is a repair as a 2.6 GHz R3361A, later converted
+to a B.
 
-Probable cause: the gain tilt of the MMICs (about 2.5 dB between 2 and 4 GHz) is too small to explain a loss of more
-than 10 dB. The leading hypothesis is a gain and drive shortfall: with a stage missing and MMICs in place of power
-FETs, the ALC has no headroom left at the frequencies where the mixer output is weakest. Other candidates are the
-bias of the MMIC stages (the bias components were designed for the FETs), the mixer drive from the YTO, the
-mixer/output module, the low-pass filter and the detector.
+### What the original looks like
 
-Suggested measurements:
-1. Probe the ALC control line (ALC CONT, J1-9 on the output amplifier board) while sweeping the TG. If it is
-   pinned at a rail above about 2.9 GHz, the loop has run out of range.
-2. Measure the power at the input of the first MMIC against frequency, and the gain of each stage.
-3. Check the supply voltage and current of each MMIC against the datasheet.
-4. Consider restoring the missing gain stage at the bridged position, with the bias network adapted to the part.
+* A repair thread on an R3361A (EEVblog, "Advantest R3361A spec an TG output 10dB low") shows five stages in the output
+  amplifier: two MAR-7 MMICs (U1, U2) and three GaAs FET stages. Q1 is a 2SK878, Q3 a 2SK571 and Q5, the output
+  stage, an NEC NE900075 (package outline 75, 400 um gate). The NE900175 (750 um) was used as a substitute. Each FET has
+  a 2SA1162 PNP bias transistor. Q5 has an RC feedback from drain to gate.
+* The NE9000 series datasheet (0.5 um GaAs MESFET, Ku-band) gives S21 of about 8.7 dB at 3 GHz and 7.9 dB at 4 GHz for
+  the NE900000 at 8 V and 50 mA (the die of the NE900075), and P1dB of about +20 dBm. The NE900100 (die of the NE900175)
+  gives about 11 dB at 3 GHz and P1dB about +23 dBm. These are bare-device figures, not the board's.
+* The level chart in the manual (section 6.3, p. 6-10) shows U2 +4 dB, U1 +18 dB, Q1/2 +9 dB, Q3/4 +9 dB, then "-7 dB"
+  at Q5/6 and the low-pass filter, and -2 dB at the detector. It is unclear whether the -7 dB belongs to the Q5/6 stage
+  or to the filter. The datasheet figures suggest Q5 is a gain device, so the chart cannot be taken as proof that the
+  bridged stage was net lossy. The estimate "the bridged stage was worth 8 to 9 dB at 3 GHz" is therefore uncertain.
+* Specifications (maintenance manual, sections 2.4 and 2.6): R3361A TG 9 kHz to 2.6 GHz, flatness +/-2.0 dB to
+  2.6 GHz; R3361B TG 9 kHz to 3.6 GHz, flatness +/-2.0 dB to 3.6 GHz, level switching +/-3.0 dB to 3.6 GHz, TG leakage
+  at most -100 dBm to 3.6 GHz. The TG theory and troubleshooting sections are common to both models. The manual has no
+  TG parts list (the TG belongs to the RF block, which has only a circuit diagram), so a hardware difference between A
+  and B cannot be excluded, but nothing in the manual indicates one.
+
+### Probable cause
+
+The gain tilt of the MMICs (about 2.5 dB between 2 and 4 GHz) is too small to explain a loss of more than 10 dB that
+starts sharply at 2.9 GHz. The candidates, none confirmed:
+1. A gain and drive shortfall, if the bridged position was a gain stage: the ALC would have no headroom where the
+   mixer output is weakest.
+2. Low YTO drive to the TG mixer at the top of its range. A 3.6 GHz output needs the YTO at about 7.67 GHz.
+3. The MMIC bias, since the bias components were designed for the FETs.
+4. The low-pass filter, the mixer/output module or the detector.
+
+### Suggested measurements
+
+All use the manual's TG failure procedure (section 6.3, pp. 6-8 to 6-10) as the starting point.
+1. ALC loop voltage: with PRESET, TG ON, zero span, RBW 1 MHz and TG level 0 dBm, measure the Q2 emitter voltage on the
+   ALC CONT board (BLC-015680). At 1.8 GHz the manual gives -3.069 V at 0 dBm, -3.013 V at -1 dBm, -2.962 V at -2 dBm,
+   -2.918 V at -3 dBm and -2.894 V at -4 dBm. Repeat at 2.5, 3.0 and 3.4 GHz. A voltage running away from the 1.8 GHz
+   value above about 2.9 GHz means the loop has run out of range. R44 on that board adjusts the level to 0 dBm +/-0.5 dB.
+2. YTO drive: the manual requires more than -7 dBm from the YTO/coupler over 4 to 7.6 GHz. Check the level at the TG LO
+   input near 7.0 to 7.6 GHz. The 4.066 GHz oscillator output must exceed -13 dBm.
+3. Gain: measure the level before and after the low-pass filter at 3.0 to 3.6 GHz. If it is already low before the
+   filter, the amplifier chain is at fault; if it drops after the filter, the filter is.
+4. Count which amplifier positions hold MMICs and measure each MMIC's supply voltage and current against its
+   datasheet.
+5. If a gain stage is missing, consider restoring it at the bridged position with the bias adapted to the part.
 
 ## Limits
 
