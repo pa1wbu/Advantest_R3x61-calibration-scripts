@@ -97,6 +97,22 @@ The history is unknown; a likely sequence is a repair as a 2.6 GHz R3361A, later
   TG parts list (the TG belongs to the RF block, which has only a circuit diagram), so a hardware difference between A
   and B cannot be excluded, but nothing in the manual indicates one.
 
+### Figure 3-18 of the maintenance manual (output amplifier block diagram, p. 3-25)
+
+* Five amplifier symbols in series: U2, U1, Q1,2, Q3,4 and Q5,6, then the low-pass filter, a detector, four relay
+  attenuators (K1 to K4) and the TG output. The figure is labelled 9 kHz to 3.6 GHz and shows one set of stage labels
+  only, so it does not distinguish A and B models.
+* "Q1,2", "Q3,4" and "Q5,6" are stage labels: each is a FET (Q1, Q3, Q5) with its PNP bias transistor (Q2, Q4, Q6).
+  They are not alternative parts.
+* "15 dB (B)" and "15 dB (A)" are the two 15 dB attenuator pads (relays K1 and K2) of the 5 dB step chain, not model
+  names. Table 3-9 lists the relay combinations for 0 to -50 dBm (relay driving voltage -12 V when ON).
+* The detector sits after the low-pass filter and before the relay attenuators. At 0 dBm all relays are off, so the
+  loop regulates the level at the end of the amplifier chain. A gain shortfall at the top of the band shows up as a
+  detector error.
+* The detector output goes to the ALC CONT board (BLC-015680) at J1-9 ("DET to ALC CONT"). J1-9 is therefore the
+  detector voltage, not the ALC control voltage. The control-voltage test point is the Q2 emitter on the ALC CONT
+  board (section 6.3, p. 6-9). Probing J1-9 as well shows the detected level the loop is trying to hold.
+
 ### Schematic details (output amplifier, found on the web; manual copyright, not reproduced here)
 
 * Chain: IN, C28 (1 uF), U2, C1 (1 uF), U1, R3 (180 ohm) with C3 (3 pF) in parallel, C4, Q1, C8, Q3, C12, Q5, C16,
@@ -129,7 +145,7 @@ starts sharply at 2.9 GHz. The candidates, none confirmed:
 ### Suggested measurements
 
 All use the manual's TG failure procedure (section 6.3, pp. 6-8 to 6-10) as the starting point.
-1. ALC loop voltage: with PRESET, TG ON, zero span, RBW 1 MHz and TG level 0 dBm, measure the Q2 emitter voltage on the
+1. ALC loop voltage (and, optionally, the detector voltage at J1-9 of the output amplifier): with PRESET, TG ON, zero span, RBW 1 MHz and TG level 0 dBm, measure the Q2 emitter voltage on the
    ALC CONT board (BLC-015680). At 1.8 GHz the manual gives -3.069 V at 0 dBm, -3.013 V at -1 dBm, -2.962 V at -2 dBm,
    -2.918 V at -3 dBm and -2.894 V at -4 dBm. Repeat at 2.5, 3.0 and 3.4 GHz. A voltage running away from the 1.8 GHz
    value above about 2.9 GHz means the loop has run out of range. R44 on that board adjusts the level to 0 dBm +/-0.5 dB.
