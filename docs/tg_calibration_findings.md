@@ -55,11 +55,22 @@ about 3.0 GHz, and above 3.3 GHz is the same at every setting (see the README, T
 generator section). That is the behaviour of a leveling loop that has run out of range. A
 stored correction could not produce it.
 
-## 4. Suggested next step
+## 4. Conclusion and next steps
 
-Probe the ALC control line (ALC CONT, J1-9 on the output amplifier board) while sweeping the
-TG. If it is pinned at a rail above about 3 GHz, the fault is in the mixer, amplifier or
-detector, and nothing in the firmware can fix it.
+The 3361B with the rebuilt TG (MMICs instead of the GaAs power FETs) has a hardware problem: the ALC loses
+control above about 2.9 GHz. No firmware or calibration change can fix it. "Out of range" is inferred from the
+measured behaviour; the ALC control voltage has not been probed.
+
+Probable cause: the gain tilt of the MMICs (about 2 dB) is too small to explain a loss of more than 10 dB, so the
+leading hypothesis is insufficient drive power at the input of the first MMIC. The original circuit may have
+delivered enough drive for the first GaAs FET but not for the MMIC. Other candidates are the mixer drive from the
+YTO, the mixer/output module, the low-pass filter and the detector.
+
+Suggested measurements:
+1. Probe the ALC control line (ALC CONT, J1-9 on the output amplifier board) while sweeping the TG. If it is
+   pinned at a rail above about 2.9 GHz, the loop has run out of range.
+2. Measure the power at the input of the first MMIC against frequency, and compare it with the drive the
+   original GaAs FET stage needed.
 
 ## Limits
 

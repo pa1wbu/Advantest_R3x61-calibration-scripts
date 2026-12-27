@@ -160,15 +160,18 @@ Specification: R3361A TG to 2.6 GHz, R3361B to 3.6 GHz; flatness ±0.7 dB to 1 G
   spec (13.4 dB at 3.6 GHz).
 * Up to 2.9 GHz the output follows the level setting, so the ALC works. Above 3.0 GHz it no longer does, and from
   3.3 GHz up the output is the same at every setting.
-* **Cause not established:** The TG of this unit was rebuilt (the two GaAs power FET stages replaced by MMICs). A MMIC
-  gain tilt of about 2 dB does not explain a 13 dB loss that starts sharply at 2.9 GHz. Other candidates: mixer
-  drive from the YTO, the mixer/output module, the low-pass filter, or an A-model circuit never meant to work
-  above 2.6 GHz. No unmodified R3361A TG was available to compare. An original R3361B has its TG output labeled with 3.6 GHz.
+* **Cause not established:** The TG of this unit was rebuilt (the two GaAs power FET stages replaced by MMICs). The
+  evidence points to a hardware problem: the ALC loses control above about 2.9 GHz. No firmware or calibration change can
+  fix this, because neither the EEPROM nor the firmware holds any TG level or flatness data (see
+  [docs/tg_calibration_findings.md](docs/tg_calibration_findings.md)). The ALC control voltage has not been probed yet, so
+  "out of range" is an inference from the measured behaviour. A MMIC gain tilt of about 2 dB does not explain a 13 dB
+  loss that starts sharply at 2.9 GHz. The leading hypothesis is insufficient drive power at the input of the first
+  MMIC: the original circuit may have supplied enough drive for the first GaAs FET but not for the MMIC. Other
+  candidates: mixer drive from the YTO, the mixer/output module, the low-pass filter, the detector, or an A-model
+  circuit never meant to work above 2.6 GHz. No unmodified R3361A TG was available to compare. An original R3361B has
+  its TG output labeled with 3.6 GHz.
 
-Where the TG calibration (if any) is stored is unknown; it is not in the main EEPROM.
-
-Raw data: `data/`. Usage: `python r3361_tgflat.py --level 0 --pad 6 --start 1800 --stop 3600 --step 20`, then
-`python r3361_tglevels.py --pad 6`.
+No TG calibration data was found: it is not in the EEPROM and not in the firmware.
 
 ## GPIB notes
 
