@@ -161,10 +161,10 @@ Specification: R3361A TG to 2.6 GHz, R3361B to 3.6 GHz; flatness ±0.7 dB to 1 G
 * Up to 2.9 GHz the output follows the level setting, so the ALC works. Above 3.0 GHz it no longer does, and from
   3.3 GHz up the output is the same at every setting.
 * **Cause not established:** The TG of this unit was rebuilt. The GaAs power FET stages were replaced by two MMICs
-  (one is marked V81, probably the Mini-Circuits GVA-81+, a DC-6 GHz gain block with about 10 dB typical gain at 2 GHz
+  (the first one, nearest the input, is marked V81, probably the Mini-Circuits GVA-81+, a DC-6 GHz gain block with about 10 dB typical gain at 2 GHz
   and 8.7 dB at 4 GHz; the other marking is unreadable), and the topmost power FET position, next to the ceramic output
   filter, is bridged with copper foil. The TG therefore has one gain stage less than the original. The signal path runs from the
-  input at the bottom of the board to the output at the top, through the white ceramic filter.
+  input at the bottom of the board to the output at the top, through the white ceramic filter to the TG N connector.
   The evidence points to a hardware problem: the ALC loses control above about 2.9 GHz. No firmware or calibration
   change can fix this, because neither the EEPROM nor the firmware holds any TG level or flatness data (see
   [docs/tg_calibration_findings.md](docs/tg_calibration_findings.md)). The ALC control voltage has not been probed yet, so

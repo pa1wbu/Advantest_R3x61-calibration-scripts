@@ -62,7 +62,7 @@ control above about 2.9 GHz. No firmware or calibration change can fix it. "Out 
 measured behaviour; the ALC control voltage has not been probed.
 
 Hardware as found: the signal path runs from the input at the bottom of the board to the output at the top, through
-the white ceramic filter. The GaAs power FET stages were replaced by two MMICs. One is marked V81, which matches the
+the white ceramic filter to the TG N connector. The GaAs power FET stages were replaced by two MMICs. The first one, nearest the input, is marked V81, which matches the
 Mini-Circuits GVA-81+ (DC to 6 GHz, typically 10.0 dB gain at 2 GHz, 9.3 dB at 3 GHz, 8.7 dB at 4 GHz, P1dB about
 +19 dBm); the other marking is unreadable. The topmost power FET position, next to the ceramic filter, is bridged with
 copper foil, so the TG has one gain stage less than the original.
