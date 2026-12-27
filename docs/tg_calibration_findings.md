@@ -57,16 +57,26 @@ stored correction could not produce it.
 
 ## 4. Conclusion and next steps
 
+> # ⚠️ THIS IS A WORK IN PROGRESS!
+> This section is **not finished**. Nothing has been measured on the TG board yet; the cause of the 2.9 GHz limit is
+> **not established** and everything below the first paragraph is hypothesis or a plan.
+
 The 3361B with the rebuilt TG has a hardware problem: the ALC loses control above about 2.9 GHz. No firmware or
 calibration change can fix it. "Out of range" is inferred from the measured behaviour; the ALC control voltage has
 not been probed.
 
 Hardware as found: the signal path runs from the input at the bottom of the board to the output at the top, through
-the white ceramic filter to the TG N connector. The unit has two MMICs. The first one, nearest the input, is marked
-V81, which matches the Mini-Circuits GVA-81+ (DC to 6 GHz, typically 10.0 dB gain at 2 GHz, 9.3 dB at 3 GHz, 8.7 dB at
-4 GHz, P1dB about +19 dBm); the other marking is unreadable. The output stage position, next to the ceramic filter, is
-bridged with copper foil. The history is unknown; a likely sequence is a repair as a 2.6 GHz R3361A, later converted
-to a B.
+the white ceramic filter (THP219) to the TG N connector. There are five gain positions:
+
+| Position | Original | This unit |
+|---|---|---|
+| U2 | MAR-7 | hidden under a large black capacitor (C28); presumably original, not verified |
+| U1 | MAR-7 | hidden under a large black capacitor (C1); presumably original, not verified. A square pad with vias and a solder smear is visible next to it, so it may have been replaced |
+| Q1 | 2SK878 stage | MMIC marked V81, matching the Mini-Circuits GVA-81+ (DC to 6 GHz, typically 10.0 dB gain at 2 GHz, 9.3 dB at 3 GHz, 8.7 dB at 4 GHz, P1dB about +19 dBm) |
+| Q3 | 2SK571 stage | MMIC, marking unreadable |
+| Q5 | NE900075 stage | bridged with copper foil |
+
+The history is unknown; a likely sequence is a repair as a 2.6 GHz R3361A, later converted to a B.
 
 ### What the original looks like
 
@@ -86,6 +96,25 @@ to a B.
   at most -100 dBm to 3.6 GHz. The TG theory and troubleshooting sections are common to both models. The manual has no
   TG parts list (the TG belongs to the RF block, which has only a circuit diagram), so a hardware difference between A
   and B cannot be excluded, but nothing in the manual indicates one.
+
+### Schematic details (output amplifier, found on the web; manual copyright, not reproduced here)
+
+* Chain: IN, C28 (1 uF), U2, C1 (1 uF), U1, R3 (180 ohm) with C3 (3 pF) in parallel, C4, Q1, C8, Q3, C12, Q5, C16,
+  THP219. The THP219 therefore follows Q5 directly, and the "-7 dB" in the manual's level chart is probably mostly the
+  filter loss (not proven).
+* Each FET stage has drain-to-gate feedback (490 ohm around Q1 and Q3, 320 ohm around Q5) and an active bias with a
+  PNP transistor (Q2, Q4/Q9, Q6) that sets the drain at about 3 V. The "3V" marks on the drawing are drain voltages
+  set by that bias, not supply rails; the rails are -15 V and +15 V. MMICs fitted in place of the FET stages need their
+  own device voltage and current from a bias resistor or choke.
+* R3/C3 is a high-frequency boost: the zero is at about 295 MHz and C3 is about 18 ohm at 3 GHz, so the series loss
+  falls with frequency. If the repair removed or changed it, or the MAR-7s, the gain would tilt downward at the top of
+  the band.
+* R53 and R2 (470 ohm) bias U2 and U1. From +15 V (assumed) this gives about 23 mA at about 4 V, which matches the
+  MAR-7 datasheet operating point (22 mA, about 4 V). If those resistors are original, the input stages were designed
+  for a MAR-7-class part. The MAR-7 is guaranteed only to 2 GHz (typical gain 13.5 dB at 0.1 GHz, 12.5 dB at 1 GHz,
+  11.0 dB at 2 GHz). Whether the B model uses a different MMIC is unknown.
+* The manual's level chart (U1 at +18 dB) does not agree with the MAR-7's 13.5 dB maximum, so the chart numbers
+  probably include other effects.
 
 ### Probable cause
 
@@ -108,8 +137,9 @@ All use the manual's TG failure procedure (section 6.3, pp. 6-8 to 6-10) as the 
    input near 7.0 to 7.6 GHz. The 4.066 GHz oscillator output must exceed -13 dBm.
 3. Gain: measure the level before and after the low-pass filter at 3.0 to 3.6 GHz. If it is already low before the
    filter, the amplifier chain is at fault; if it drops after the filter, the filter is.
-4. Count which amplifier positions hold MMICs and measure each MMIC's supply voltage and current against its
-   datasheet.
+4. Check U2 and U1: lift the capacitors (or probe around them) to read the markings, and measure the DC voltage
+   across R53 and R2 and at the device pins. Then measure the supply voltage and current of the V81 and the other
+   MMIC against their datasheets.
 5. If a gain stage is missing, consider restoring it at the bridged position with the bias adapted to the part.
 
 ## Limits

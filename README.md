@@ -148,6 +148,11 @@ Run each script with `--simulate` first. Every run writes a log file and tagged 
 
 ## Tracking generator (R3361B)
 
+> # ⚠️ THIS IS A WORK IN PROGRESS!
+> The TG hardware analysis below is **not finished**. The cause of the 2.9 GHz limit is **not established**; the
+> hypotheses are unverified and nothing has been measured on the TG board yet. Expect changes.
+
+
 `r3361_tgflat.py` puts the analyser in zero span and steps its centre frequency, so the TG puts out a CW signal at
 that frequency; the E4418 reads it through a 6 dB pad. `r3361_tglevels.py` repeats this at several level settings.
 Specification: R3361A TG to 2.6 GHz, R3361B to 3.6 GHz; flatness ±0.7 dB to 1 GHz and ±2.0 dB overall.
@@ -160,25 +165,29 @@ Specification: R3361A TG to 2.6 GHz, R3361B to 3.6 GHz; flatness ±0.7 dB to 1 G
   spec (13.4 dB at 3.6 GHz).
 * Up to 2.9 GHz the output follows the level setting, so the ALC works. Above 3.0 GHz it no longer does, and from
   3.3 GHz up the output is the same at every setting.
-* **Cause not established:** The TG of this unit was rebuilt. It has two MMICs (the first one, nearest the input, is marked
-  V81, probably the Mini-Circuits GVA-81+, a DC-6 GHz gain block with about 10 dB typical gain at 2 GHz and 8.7 dB at 4 GHz;
-  the other marking is unreadable), and the output stage position next to the ceramic output filter is bridged with copper
-  foil. The signal path runs from the input at the bottom of the board to the output at the top, through the white
-  ceramic filter to the TG N connector. The evidence points to a hardware problem: the ALC loses control above about
-  2.9 GHz. No firmware or calibration change can fix this, because neither the EEPROM nor the firmware holds any TG level
-  or flatness data (see [docs/tg_calibration_findings.md](docs/tg_calibration_findings.md)). The ALC control voltage has
-  not been probed yet, so "out of range" is an inference from the measured behaviour.
-  What is known about the original: a repair thread on an R3361A shows three GaAs FET stages (Q1 2SK878, Q3 2SK571 and the
-  output stage Q5, an NEC NE900075 in package 75) behind two MAR-7 MMICs. The manual's level chart shows +4, +18, +9 and
-  +9 dB for U2, U1, Q1/2 and Q3/4, and "-7 dB" at Q5/6 and the low-pass filter (it is unclear which of the two carries
-  the -7 dB). The bridged stage therefore may or may not have been a net gain stage, so a gain shortfall is a hypothesis,
-  not an established cause. Other candidates: mixer drive from the YTO at the top of its range, the MMIC bias (designed
-  for FETs), the mixer/output module, the low-pass filter, or the detector. The manual specifies the same TG design for
-  R3361A (9 kHz to 2.6 GHz) and R3361B (9 kHz to 3.6 GHz, flatness +/-2.0 dB over the full range), and the TG
-  troubleshooting chapter is shared, so an A/B hardware difference is possible but not indicated; the manual has no TG
-  parts list. The unit was probably repaired as a 2.6 GHz A model and later converted to a B.
+* **Cause not established (work in progress):** The TG of this unit was rebuilt. The output amplifier has five gain
+  positions. Two at the input (U2, U1) are presumably the original MAR-7 MMICs, hidden under large coupling capacitors
+  (not yet verified; the square pad next to one of them may have been re-worked). The first FET position (Q1) now holds an MMIC
+  marked V81, probably the Mini-Circuits GVA-81+, and the second (Q3) an MMIC whose marking is unreadable. The output
+  stage position (Q5), next to the ceramic output filter, is bridged with copper foil. The signal path runs from the
+  input at the bottom of the board to the output at the top, through the white ceramic filter (THP219) to the TG N
+  connector. The evidence points to a hardware problem: the ALC loses control above about 2.9 GHz. No firmware or
+  calibration change can fix this, because neither the EEPROM nor the firmware holds any TG level or flatness data (see
+  [docs/tg_calibration_findings.md](docs/tg_calibration_findings.md)). The ALC control voltage has not been probed, so
+  "out of range" is an inference from the measured behaviour.
+  What is known about the original: a repair thread on an R3361A and a schematic found on the web show two MAR-7 MMICs
+  followed by three GaAs FET stages (Q1 2SK878, Q3 2SK571 and the output stage Q5, an NEC NE900075 in package 75). The
+  manual's level chart shows +4, +18, +9 and +9 dB for U2, U1, Q1/2 and Q3/4, and "-7 dB" at Q5/6 and the low-pass filter
+  (unclear which of the two carries it; the chart numbers also do not match the MAR-7 datasheet, so treat them with
+  care). The bridged stage therefore may or may not have been a net gain stage, so a gain shortfall is a hypothesis, not
+  an established cause. The manual specifies the same TG design for R3361A (9 kHz to 2.6 GHz) and R3361B (9 kHz to 3.6
+  GHz, flatness +/-2.0 dB over the full range), and the TG troubleshooting chapter is shared, so an A/B hardware
+  difference is possible but not indicated; the manual has no TG parts list. The unit was probably repaired as a 2.6 GHz
+  A model and later converted to a B. Open question: the MAR-7 is only specified to 2 GHz; whether the B uses a
+  different MMIC there is unknown.
   Planned tests (see the findings doc, section 4): the ALC CONT board Q2 emitter voltage versus frequency, the YTO
-  drive at the TG LO input up to 7.6 GHz, and the level before and after the low-pass filter.
+  drive at the TG LO input up to 7.6 GHz, the level before and after the low-pass filter, and the DC conditions of
+  every MMIC.
 
 No TG calibration data was found: it is not in the EEPROM and not in the firmware.
 
