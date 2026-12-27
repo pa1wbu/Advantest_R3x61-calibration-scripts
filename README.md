@@ -51,6 +51,11 @@ The marker, model code, OBW/ADJ and multi marker are verified (firmware analysis
 tested). The other meanings come from chick0n's EEVblog post "Hacking the Advantest R3*61 Spectrum Analyzers" (Aug 2013)
 and are not verified here. The R3261 image also has a few unidentified bytes at 0x3FF4-0x3FFF.
 
+## Tracking generator calibration
+
+An analysis of the firmware, the EEPROM and the maintenance manual found no stored TG level or flatness
+calibration: the TG is leveled by an analogue ALC loop. See [docs/tg_calibration_findings.md](docs/tg_calibration_findings.md).
+
 ## Scripts
 
 | Script | What it does |
