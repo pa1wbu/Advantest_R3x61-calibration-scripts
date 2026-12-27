@@ -61,16 +61,24 @@ The 3361B with the rebuilt TG (MMICs instead of the GaAs power FETs) has a hardw
 control above about 2.9 GHz. No firmware or calibration change can fix it. "Out of range" is inferred from the
 measured behaviour; the ALC control voltage has not been probed.
 
-Probable cause: the gain tilt of the MMICs (about 2 dB) is too small to explain a loss of more than 10 dB, so the
-leading hypothesis is insufficient drive power at the input of the first MMIC. The original circuit may have
-delivered enough drive for the first GaAs FET but not for the MMIC. Other candidates are the mixer drive from the
-YTO, the mixer/output module, the low-pass filter and the detector.
+Hardware as found: the signal path runs from the input at the bottom of the board to the output at the top, through
+the white ceramic filter. The GaAs power FET stages were replaced by two MMICs. One is marked V81, which matches the
+Mini-Circuits GVA-81+ (DC to 6 GHz, typically 10.0 dB gain at 2 GHz, 9.3 dB at 3 GHz, 8.7 dB at 4 GHz, P1dB about
++19 dBm); the other marking is unreadable. The topmost power FET position, next to the ceramic filter, is bridged with
+copper foil, so the TG has one gain stage less than the original.
+
+Probable cause: the gain tilt of the MMICs (about 2.5 dB between 2 and 4 GHz) is too small to explain a loss of more
+than 10 dB. The leading hypothesis is a gain and drive shortfall: with a stage missing and MMICs in place of power
+FETs, the ALC has no headroom left at the frequencies where the mixer output is weakest. Other candidates are the
+bias of the MMIC stages (the bias components were designed for the FETs), the mixer drive from the YTO, the
+mixer/output module, the low-pass filter and the detector.
 
 Suggested measurements:
 1. Probe the ALC control line (ALC CONT, J1-9 on the output amplifier board) while sweeping the TG. If it is
    pinned at a rail above about 2.9 GHz, the loop has run out of range.
-2. Measure the power at the input of the first MMIC against frequency, and compare it with the drive the
-   original GaAs FET stage needed.
+2. Measure the power at the input of the first MMIC against frequency, and the gain of each stage.
+3. Check the supply voltage and current of each MMIC against the datasheet.
+4. Consider restoring the missing gain stage at the bridged position, with the bias network adapted to the part.
 
 ## Limits
 

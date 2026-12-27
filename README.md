@@ -160,16 +160,21 @@ Specification: R3361A TG to 2.6 GHz, R3361B to 3.6 GHz; flatness ±0.7 dB to 1 G
   spec (13.4 dB at 3.6 GHz).
 * Up to 2.9 GHz the output follows the level setting, so the ALC works. Above 3.0 GHz it no longer does, and from
   3.3 GHz up the output is the same at every setting.
-* **Cause not established:** The TG of this unit was rebuilt (the two GaAs power FET stages replaced by MMICs). The
-  evidence points to a hardware problem: the ALC loses control above about 2.9 GHz. No firmware or calibration change can
-  fix this, because neither the EEPROM nor the firmware holds any TG level or flatness data (see
+* **Cause not established:** The TG of this unit was rebuilt. The GaAs power FET stages were replaced by two MMICs
+  (one is marked V81, probably the Mini-Circuits GVA-81+, a DC-6 GHz gain block with about 10 dB typical gain at 2 GHz
+  and 8.7 dB at 4 GHz; the other marking is unreadable), and the topmost power FET position, next to the ceramic output
+  filter, is bridged with copper foil. The TG therefore has one gain stage less than the original. The signal path runs from the
+  input at the bottom of the board to the output at the top, through the white ceramic filter.
+  The evidence points to a hardware problem: the ALC loses control above about 2.9 GHz. No firmware or calibration
+  change can fix this, because neither the EEPROM nor the firmware holds any TG level or flatness data (see
   [docs/tg_calibration_findings.md](docs/tg_calibration_findings.md)). The ALC control voltage has not been probed yet, so
-  "out of range" is an inference from the measured behaviour. A MMIC gain tilt of about 2 dB does not explain a 13 dB
-  loss that starts sharply at 2.9 GHz. The leading hypothesis is insufficient drive power at the input of the first
-  MMIC: the original circuit may have supplied enough drive for the first GaAs FET but not for the MMIC. Other
-  candidates: mixer drive from the YTO, the mixer/output module, the low-pass filter, the detector, or an A-model
-  circuit never meant to work above 2.6 GHz. No unmodified R3361A TG was available to compare. An original R3361B has
-  its TG output labeled with 3.6 GHz.
+  "out of range" is an inference from the measured behaviour. The gain tilt of the MMICs (about 2.5 dB between 2 and 4 GHz)
+  does not explain a 13 dB loss that starts sharply at 2.9 GHz. The leading hypothesis is a gain and drive shortfall:
+  with a stage missing and MMICs in place of power FETs, the ALC has no headroom left where the mixer output is
+  weakest. Other candidates: mixer drive from the YTO, the mixer/output module, the low-pass filter, the detector,
+  the bias of the MMIC stages (the bias components were designed for the FETs), or an A-model circuit never meant to
+  work above 2.6 GHz. No unmodified R3361A TG was available to compare. An original R3361B has its TG output labeled
+  with 3.6 GHz.
 
 No TG calibration data was found: it is not in the EEPROM and not in the firmware.
 
