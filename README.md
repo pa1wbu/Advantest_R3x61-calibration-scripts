@@ -30,26 +30,38 @@ are factory-corrected, give a chain offset that is subtracted.
 
 ## Model code and option words
 
-Besides the correction data, the end of the EEPROM holds the model code and a row of option words (offsets 0x3FD0-0x3FF3,
-outside the checksum). A word set to its code enables the option; `0000` means off. The scripts never write to these words.
+Besides the correction data, the end of the EEPROM holds the model code and a row of option words (offsets 0x3FD0-0x3FFF,
+outside the checksum). The firmware tests each word for one exact code; any other value, including `0000` and the `FFFF` of an
+unwritten word, means off. The meanings come from analysing the firmware (the boot-banner option list and the code that tests each
+word), cross-checked with chick0n's EEVblog post "Hacking the Advantest R3*61 Spectrum Analyzers" (Aug 2013). The scripts never
+write to these words.
 
 | Offset | Meaning | Code | R3261 image | R3361 image | Status |
 | --- | --- | --- | --- | --- | --- |
 | 0x3FD0 | Format marker, "new format" (41 words per block) | 1111 | 1111 | 1111 | verified |
 | 0x3FE0 | Model code, high word (don't change) | 0003 | 0003 | 0003 | verified |
 | 0x3FE2 | Model code, low word: 261A/B or 361A/B | 261B / 361B | 261B | 361B | verified |
-| 0x3FE4 | Controller board: set to 1111 only if the board is installed, otherwise the analyser freezes at boot | 1111 | 0000 | 0000 | unverified |
+| 0x3FE4 | Controller board: set to 1111 only if the board is installed, otherwise the analyser freezes at boot | 1111 | 0000 | 0000 | verified (firmware) |
 | 0x3FE6 | OBW/ADJ option | 2222 | 2222 | 2222 | verified |
-| 0x3FE8 | Gated sweep (hardware option?) | 3333 | 0000 | 0000 | unverified |
-| 0x3FEA | Serial I/O (hardware option) | 4444 | 0000 | 0000 | unverified |
-| 0x3FEC | Preselector (hardware option); whether it exists in this hardware generation is unverified | 5555 | 0000 | 0000 | unverified |
-| 0x3FEE | New synthesizer (don't change) | 6666 | 6666 | 0000 | unverified |
-| 0x3FF0 | Printer option? | 7777 | 0000 | 0000 | unverified |
+| 0x3FE8 | Gated sweep option | 3333 | 0000 | 0000 | verified (firmware) |
+| 0x3FEA | Serial I/O option | 4444 | 0000 | 0000 | verified (firmware) |
+| 0x3FEC | Preselector option (the word exists in the firmware; whether the hardware exists in this generation is unverified) | 5555 | 0000 | 0000 | verified (firmware) |
+| 0x3FEE | Hardware variant flag ("new synthesizer"): sets one RF-block control bit and a different default parameter. Not in the boot banner. Don't change | 6666 | 6666 | 0000 | unverified |
+| 0x3FF0 | Recall speed NORMAL/FAST, a user setting toggled from the Recall Speed menu (not an option) | 7777 | 0000 | 0000 | verified (firmware) |
 | 0x3FF2 | Multi marker option | 8888 | 8888 | 8888 | verified |
+| 0x3FF4 | MKR DSP display preference, toggled by the user (shifts the marker readout) | 9999 | FFFF | FFFF | unverified |
+| 0x3FF6 | Printer option | AAAA | 0000 | FFFF | verified (firmware) |
+| 0x3FF8 | Settling-delay flag: selects a longer delay (10 000 instead of 2 000 units) in one sweep-start path. No menu can set it | BBBB | FFF7 | FFFF | unverified |
+| 0x3FFA | Power Averaging option (also needs a ROM build flag) | CCCC | FFFF | FFFF | verified (firmware) |
+| 0x3FFC | CDMA measurement option (also needs a ROM build flag); when set it hides OBW/ADJ, Multi Marker and Power Averaging in the banner | DDDD | FFFF | FFFF | verified (firmware) |
+| 0x3FFE | Quasi-peak (QP) detector for EMI work, inferred from the QP detector and QP bandwidth code | EEEE | FFAA | FFFF | unverified |
 
-The marker, model code, OBW/ADJ and multi marker are verified (firmware analysis, or the option was enabled by hand and
-tested). The other meanings come from chick0n's EEVblog post "Hacking the Advantest R3*61 Spectrum Analyzers" (Aug 2013)
-and are not verified here. The R3261 image also has a few unidentified bytes at 0x3FF4-0x3FFF.
+"Verified" means checked on the unit (OBW/ADJ and Multi Marker were enabled by hand) or read directly from the firmware.
+The Power Averaging and CDMA entries also depend on two build flags in the ROM (CPU addresses 0x43DB8 and 0x43DBA), both
+0000 in the firmware image examined, so that ROM would not list them at boot even with the EEPROM words set.
+
+The R3261 image holds `FFF7` at 0x3FF8 and `FFAA` at 0x3FFE. No firmware routine writes either value, and since the firmware
+only compares against exact codes, neither enables anything. How they got there cannot be told from the firmware.
 
 ## Tracking generator calibration
 

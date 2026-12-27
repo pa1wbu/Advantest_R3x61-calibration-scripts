@@ -7,7 +7,7 @@ from matplotlib.patches import Rectangle, Polygon
 
 C = dict(grid="#8fb4d9", blk="#f2b36d", csum="#c0392b", marker="#6aa84f", unk="#999999", free="#eeeeee",
          add="#e8873a", fac="#f7d9b5", ink="#222222")
-fig, ax = plt.subplots(figsize=(13, 10.8), dpi=170)
+fig, ax = plt.subplots(figsize=(13, 11.8), dpi=170)
 ax.set_xlim(0, 100); ax.set_ylim(0, 100); ax.axis("off")
 
 def box(x, y, w, h, color, text="", fs=8, ec="#444", lw=0.8, tc=C["ink"], bold=False):
@@ -37,7 +37,7 @@ ax.text(X0 + W, y1 - 1.3, "0x3FD0-0x3FFF", fontsize=7, ha="right", color="#555")
 ax.text(xo(0) + 0.2, y1 + h + 0.0, "", fontsize=7)
 ax.annotate("grid + 6 correction blocks + checksum\n(1.3 KB, section 2)", xy=(xo(0x290), y1), xytext=(8, 73.0),
             fontsize=8, ha="left", arrowprops=dict(arrowstyle="-", color="#777", lw=0.7))
-ax.annotate("marker, model code, option words\n(36 bytes, section 4)", xy=(xo(0x3FE8), y1), xytext=(84, 73.0),
+ax.annotate("marker, model code, option words\n(48 bytes, section 4)", xy=(xo(0x3FE8), y1), xytext=(84, 73.0),
             fontsize=8, ha="center", arrowprops=dict(arrowstyle="-", color="#777", lw=0.7))
 
 # ---- level 2: 0x0000-0x0522
@@ -80,50 +80,56 @@ for j, (c, t) in enumerate(lg):
     ax.text(X3 + 3, yy + 0.95, t, fontsize=7.8, va="center")
 
 # ---- level 4: marker, model code, option words
-y4 = 3; X4, W4 = 4, 92
-ax.text(X4, y4 + 17.3, "4. Offsets 0x3FD0-0x3FF3: format marker, model code and option words (outside the checksum)", fontsize=9.5, fontweight="bold", ha="left")
-cols = [  # addr, function, R3261 image, R3361 image
- ("0x3FD0", "format marker\n'new format'\n(41 words/block)", "1111", "1111", "m"),
- ("0x3FE0", "model code, high\nword\n(don't change)", "0003", "0003", "m"),
- ("0x3FE2", "model code, low\nword: 261A/B or\n361A/B", "261B", "361B", "m"),
- ("0x3FE4", "CONTROLLER\nboard (1111 only\nif installed!)", "0000", "0000", "o"),
- ("0x3FE6", "OBW/ADJ\noption", "2222", "2222", "m"),
- ("0x3FE8", "gated sweep\n(hardware?)", "0000", "0000", "q"),
- ("0x3FEA", "serial I/O\n(hardware)", "0000", "0000", "o"),
- ("0x3FEC", "preselector\n(hardware)", "0000", "0000", "q"),
- ("0x3FEE", "new synthesizer\n(don't change)", "6666", "0000", "q"),
- ("0x3FF0", "printer\noption?", "0000", "0000", "q"),
- ("0x3FF2", "multi marker\noption", "8888", "8888", "m"),
+y4 = 1.4; X4, W4 = 4, 92
+ax.text(X4, y4 + 19.0, "4. Offsets 0x3FD0-0x3FFF: format marker, model code and option words (outside the checksum)", fontsize=9.5, fontweight="bold", ha="left")
+# kind: m = verified, value on (green); o = verified, shown "off" (sand); q = unverified (orange)
+cols = [  # addr, code, function, R3261 image, R3361 image, kind
+ ("0x3FD0", "1111", "format\nmarker\n'new format'", "1111", "1111", "m"),
+ ("0x3FE0", "0003", "model code\nhigh word\n(don't\nchange)", "0003", "0003", "m"),
+ ("0x3FE2", "261B/361B", "model code\nlow word:\n261A/B or\n361A/B", "261B", "361B", "m"),
+ ("0x3FE4", "1111", "controller\nboard (1111\nonly if\ninstalled!)", "0000", "0000", "o"),
+ ("0x3FE6", "2222", "OBW/ADJ\noption", "2222", "2222", "m"),
+ ("0x3FE8", "3333", "gated sweep\noption", "0000", "0000", "o"),
+ ("0x3FEA", "4444", "serial I/O\noption", "0000", "0000", "o"),
+ ("0x3FEC", "5555", "preselector\noption", "0000", "0000", "o"),
+ ("0x3FEE", "6666", "new synth.\n(hardware\nvariant flag,\ndon't\nchange)", "6666", "0000", "q"),
+ ("0x3FF0", "7777", "recall speed\nnormal/fast\n(user\nsetting)", "0000", "0000", "o"),
+ ("0x3FF2", "8888", "multi\nmarker\noption", "8888", "8888", "m"),
+ ("0x3FF4", "9999", "MKR DSP\ndisplay pref.\n(user toggle)", "FFFF", "FFFF", "q"),
+ ("0x3FF6", "AAAA", "printer\noption", "0000", "FFFF", "o"),
+ ("0x3FF8", "BBBB", "settling\ndelay flag\n(no menu\nsetter)", "FFF7", "FFFF", "q"),
+ ("0x3FFA", "CCCC", "power\naveraging\n(also needs\nROM flag)", "FFFF", "FFFF", "o"),
+ ("0x3FFC", "DDDD", "CDMA meas.\n(also needs\nROM flag)", "FFFF", "FFFF", "o"),
+ ("0x3FFE", "EEEE", "QP detector\n(EMI)", "FFAA", "FFFF", "q"),
 ]
 n = len(cols); cw = W4 / n
-rows = [("address", 2.0), ("meaning", 5.4), ("R3261 image", 2.4), ("R3361 image", 2.4)]
-yy = y4 + 15.3
+rows = [("address", 2.0), ("code", 2.0), ("meaning", 6.4), ("R3261 image", 2.4), ("R3361 image", 2.4)]
+yy = y4 + 17.4
 for r, (rl, rh) in enumerate(rows):
     yy -= rh
-    for c, (ad, fn, a, b, kind) in enumerate(cols):
-        txt = [ad, fn, a, b][r]
-        if r < 2:
-            kk = "q" if (kind == "o" and (a != "0000" or b != "0000")) else kind
-            fc = {"m": "#e6efe0", "o": "#fdebd0", "q": "#f5a742"}[kk]
+    for c, (ad, code, fn, a, b, kind) in enumerate(cols):
+        txt = [ad, code, fn, a, b][r]
+        if r < 3:
+            fc = {"m": "#e6efe0", "o": "#fdebd0", "q": "#f5a742"}[kind]
         else:
-            v = txt
-            if kind == "m": fc = "#bcd9b0"
-            elif kind == "q": fc = "#f5a742"
-            else: fc = "#f5a742" if v != "0000" else "#fdebd0"
+            if kind == "q": fc = "#f5a742"
+            elif kind == "m": fc = "#bcd9b0"
+            else: fc = "#fdebd0"
         ax.add_patch(Rectangle((X4 + c * cw, yy), cw, rh, fc=fc, ec="#666", lw=0.6))
-        ax.text(X4 + c * cw + cw/2, yy + rh/2, txt, ha="center", va="center", fontsize=7.2 if r == 1 else 7.8,
-                fontweight="bold" if r >= 2 else "normal", family="monospace" if r in (0, 2, 3) else None, linespacing=1.15)
-    ax.text(X4 - 0.4, yy + rh/2, rl, ha="right", va="center", fontsize=6.8, color="#555") if False else None
-for xx, c, t in [(X4, "#bcd9b0", "verified"),
-                 (X4 + 34, "#f5a742", "unverified"),
-                 (X4 + 72, "#fdebd0", "0000 = off")]:
-    box(xx, 4.3, 1.8, 1.3, c, "", ec="#555", lw=0.5)
-    ax.text(xx + 2.4, 4.95, t, fontsize=7.3, va="center")
-ax.text(X4, 3.0, "Option meanings per chick0n's EEVblog post 'Hacking the Advantest R3*61 Spectrum Analyzers' (Aug 2013): a word set to its code enables the option, 0000 = off.\n"
-        "Values shown were read from the two EEPROM images used in this project. The R3261 image also has a few other bytes at 0x3FF4-0x3FFF\n"
-        "(e.g. 0xFFF7, 0xAA at 0x3FFF) that are not identified. Gated sweep and printer carry a '?' in the post; the preselector may not exist in this hardware generation.",
-        fontsize=7, ha="left", va="top", color="#444", linespacing=1.35)
+        ax.text(X4 + c * cw + cw/2, yy + rh/2, txt, ha="center", va="center", fontsize=5.8 if r == 2 else (5.4 if len(txt) > 6 and r == 1 else 6.6),
+                fontweight="bold" if r >= 3 else "normal", family="monospace" if r in (0, 1, 3, 4) else None, linespacing=1.15)
+    ax.text(X4 - 0.4, yy + rh/2, rl, ha="right", va="center", fontsize=6.0, color="#555")
+for xx, c, t in [(X4, "#bcd9b0", "verified (on the unit or in the firmware)"),
+                 (X4 + 38, "#f5a742", "unverified"),
+                 (X4 + 58, "#fdebd0", "off: 0000, or FFFF = never written")]:
+    box(xx, y4 - 0.1, 1.8, 1.0, c, "", ec="#555", lw=0.5)
+    ax.text(xx + 2.4, y4 + 0.4, t, fontsize=7.3, va="center")
+ax.text(X4, y4 - 1.0, "Meanings from firmware analysis (the boot-banner option list and the code that tests each word), cross-checked with chick0n's EEVblog post 'Hacking the Advantest R3*61\n"
+        "Spectrum Analyzers' (Aug 2013). A word enables its option only when it holds exactly its code. Power averaging and CDMA also need a build flag in the ROM, which is 0000 in the\n"
+        "firmware image examined. 0x3FF0 (recall speed) and 0x3FF4 are user settings, not hardware options. 0xFFF7 and 0xFFAA are not written by any firmware routine and enable nothing.\n"
+        "The preselector is an option word in the firmware; whether the hardware exists in this generation is unverified.",
+        fontsize=6.8, ha="left", va="top", color="#444", linespacing=1.35)
 
-fig.text(0.5, 0.012, "Not found in this EEPROM: any tracking-generator (TG) calibration data. Where it is stored, if anywhere, is unknown.",
+fig.text(0.5, 0.012, "No tracking-generator (TG) calibration data in this EEPROM or in the firmware: the TG is leveled by an analogue ALC loop (docs/tg_calibration_findings.md).",
          ha="center", fontsize=9.5, color=C["csum"], fontweight="bold")
 plt.savefig("docs/r3261_eeprom_map.png", bbox_inches="tight", pad_inches=0.25)
