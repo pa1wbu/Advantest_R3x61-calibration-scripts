@@ -19,6 +19,10 @@ The EEPROM (16 KB, CPU address 0x1A0000-0x1A3FFF) holds six blocks, one per inpu
 3600 MHz in 100 MHz steps). The unit is 0.001 dB and the value is **added** to the displayed level. A 16-bit
 checksum covers the table. The layout was derived from the firmware and the maintenance manual.
 
+![Map of the correction EEPROM](docs/r3261_eeprom_map.png)
+
+*What has been identified so far in the 16 KB image. Green = verified, orange = unverified. The option-word meanings in section 4 are from chick0n's EEVblog post "Hacking the Advantest R3*61 Spectrum Analyzers" (Aug 2013). Redraw with `python docs/make_eeprom_map.py`.*
+
 The method: all errors are measured **relative to 30 MHz at the same attenuator setting**, using an HP E4418 +
 8481A power meter as the reference. The 20 dB setting is measured at every frequency; the other attenuator
 settings are measured as their difference from 20 dB at equal generator level. Checks at 2000 and 2600 MHz, which
@@ -37,6 +41,7 @@ are factory-corrected, give a chain offset that is subtracted.
 | `r3361_tgflat.py` | R3361 tracking generator flatness with the power meter (zero span, stepped centre frequency) |
 | `r3361_tglevels.py` | TG level-control test: does the output follow the level setting at each frequency? |
 | `docs/make_tg_plot.py` | Redraws the TG plot from the CSV files in `data/` |
+| `docs/make_eeprom_map.py` | Redraws the EEPROM map |
 
 ## Bench
 
