@@ -166,7 +166,7 @@ Specification: R3361A TG to 2.6 GHz, R3361B to 3.6 GHz; flatness ±0.7 dB to 1 G
 * Up to 2.9 GHz the output follows the level setting, so the ALC works. Above 3.0 GHz it no longer does, and from
   3.3 GHz up the output is the same at every setting.
 * **Cause not established (work in progress):** The TG of this unit was rebuilt. The output amplifier has five gain
-  positions. Two at the input (U2, U1) are presumably the original MAR-7 MMICs, hidden under large coupling capacitors
+  positions. Two at the input (U2, U1) are presumably the original MAR-7 MMICs, partly hidden under two large dark bodies that the silkscreen labels R1 and R52
   (not yet verified; the square pad next to one of them may have been re-worked). The first FET position (Q1) now holds an MMIC
   marked V81, probably the Mini-Circuits GVA-81+, and the second (Q3) an MMIC whose marking is unreadable. The output
   stage position (Q5), next to the ceramic output filter, is bridged with copper foil. The signal path runs from the

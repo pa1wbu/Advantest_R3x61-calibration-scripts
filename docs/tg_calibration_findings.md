@@ -70,8 +70,8 @@ the white ceramic filter (THP219) to the TG N connector. There are five gain pos
 
 | Position | Original | This unit |
 |---|---|---|
-| U2 | MAR-7 | hidden under a large black capacitor (C28); presumably original, not verified |
-| U1 | MAR-7 | hidden under a large black capacitor (C1); presumably original, not verified. A square pad with vias and a solder smear is visible next to it, so it may have been replaced |
+| U2 | MAR-7 | partly hidden under a large dark body labelled R52 on the silkscreen (same in an unmodified TG photo); presumably original, not verified |
+| U1 | MAR-7 | partly hidden under a large dark body labelled R1 on the silkscreen (same in an unmodified TG photo); presumably original, not verified. The square pad with vias next to it is clean in the unmodified photo but has a solder smear on this unit, so U1 may have been replaced. A blue component beside the U1/C1 silkscreen in the unmodified photo is not visible on this unit (may be hidden) |
 | Q1 | 2SK878 stage | MMIC marked V81, matching the Mini-Circuits GVA-81+ (DC to 6 GHz, typically 10.0 dB gain at 2 GHz, 9.3 dB at 3 GHz, 8.7 dB at 4 GHz, P1dB about +19 dBm) |
 | Q3 | 2SK571 stage | MMIC, marking unreadable |
 | Q5 | NE900075 stage | bridged with copper foil |
@@ -126,6 +126,10 @@ The schematic was posted by a forum member in the EEVblog thread
   PNP transistor (Q2, Q4/Q9, Q6) that sets the drain at about 3 V. The "3V" marks on the drawing are drain voltages
   set by that bias, not supply rails; the rails are -15 V and +15 V. MMICs fitted in place of the FET stages need their
   own device voltage and current from a bias resistor or choke.
+* R1 and R52 (320 ohm) are drawn in dashed boxes across the two MAR-7 stages, so they are probably external
+  feedback resistors that lower and flatten the MAR-7 gain; the large dark bodies on the board carry these
+  designators on the silkscreen (an earlier version of these notes wrongly called them coupling capacitors; C28 and C1
+  are the small chip capacitors next to them).
 * R3/C3 is a high-frequency boost: the zero is at about 295 MHz and C3 is about 18 ohm at 3 GHz, so the series loss
   falls with frequency. If the repair removed or changed it, or the MAR-7s, the gain would tilt downward at the top of
   the band.
@@ -157,7 +161,7 @@ All use the manual's TG failure procedure (section 6.3, pp. 6-8 to 6-10) as the 
    input near 7.0 to 7.6 GHz. The 4.066 GHz oscillator output must exceed -13 dBm.
 3. Gain: measure the level before and after the low-pass filter at 3.0 to 3.6 GHz. If it is already low before the
    filter, the amplifier chain is at fault; if it drops after the filter, the filter is.
-4. Check U2 and U1: lift the capacitors (or probe around them) to read the markings, and measure the DC voltage
+4. Check U2 and U1: lift the R1/R52 bodies (or probe around them) to read the markings, and measure the DC voltage
    across R53 and R2 and at the device pins. Then measure the supply voltage and current of the V81 and the other
    MMIC against their datasheets.
 5. If a gain stage is missing, consider restoring it at the bridged position with the bias adapted to the part.
