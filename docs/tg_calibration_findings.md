@@ -82,15 +82,19 @@ The history is unknown; a likely sequence is a repair as a 2.6 GHz R3361A, later
 
 * A repair thread on an R3361A (EEVblog, "Advantest R3361A spec an TG output 10dB low") shows five stages in the output
   amplifier: two MAR-7 MMICs (U1, U2) and three GaAs FET stages. Q1 is a 2SK878, Q3 a 2SK571 and Q5, the output
-  stage, an NEC NE900075 (package outline 75, 400 um gate). The NE900175 (750 um) was used as a substitute. Each FET has
+  stage, an NEC NE900075 (package outline 75, 400 um gate). The thread author first looked for an NE900175 (750 um) as a substitute but fitted a new NE900075. Each FET has
   a 2SA1162 PNP bias transistor. Q5 has an RC feedback from drain to gate.
 * The NE9000 series datasheet (0.5 um GaAs MESFET, Ku-band) gives S21 of about 8.7 dB at 3 GHz and 7.9 dB at 4 GHz for
-  the NE900000 at 8 V and 50 mA (the die of the NE900075), and P1dB of about +20 dBm. The NE900100 (die of the NE900175)
+  the NE900000 at 8 V and 50 mA (the die of the NE900075), and P1dB of about +20 dBm. The NE900100 (the 750 um die, used in the NE900175)
   gives about 11 dB at 3 GHz and P1dB about +23 dBm. These are bare-device figures, not the board's.
 * The level chart in the manual (section 6.3, p. 6-10) shows U2 +4 dB, U1 +18 dB, Q1/2 +9 dB, Q3/4 +9 dB, then "-7 dB"
   at Q5/6 and the low-pass filter, and -2 dB at the detector. It is unclear whether the -7 dB belongs to the Q5/6 stage
   or to the filter. The datasheet figures suggest Q5 is a gain device, so the chart cannot be taken as proof that the
   bridged stage was net lossy. The estimate "the bridged stage was worth 8 to 9 dB at 3 GHz" is therefore uncertain.
+  Supporting evidence that Q5 matters for the output level: in the thread a faulty Q5 (suspected short, not confirmed)
+  made the TG about 10 dB low (-12 dBm at a 0 dBm setting), a few dB more at the high end, and replacing it with a
+  new NE900075 fixed the unit. By the owner's account, the unmodified TG photographed for comparison with this unit
+  had only its Q5 replaced, so its other stages are factory-built.
 * Specifications (maintenance manual, sections 2.4 and 2.6): R3361A TG 9 kHz to 2.6 GHz, flatness +/-2.0 dB to
   2.6 GHz; R3361B TG 9 kHz to 3.6 GHz, flatness +/-2.0 dB to 3.6 GHz, level switching +/-3.0 dB to 3.6 GHz, TG leakage
   at most -100 dBm to 3.6 GHz. The TG theory and troubleshooting sections are common to both models. The manual has no
