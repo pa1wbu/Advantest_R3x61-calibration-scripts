@@ -70,8 +70,8 @@ the white ceramic filter (THP219) to the TG N connector. There are five gain pos
 
 | Position | Original | This unit |
 |---|---|---|
-| U2 | MAR-7 | partly hidden under a large dark body labelled R52 on the silkscreen (same in an unmodified TG photo); presumably original, not verified |
-| U1 | MAR-7 | partly hidden under a large dark body labelled R1 on the silkscreen (same in an unmodified TG photo); presumably original, not verified. The square pad with vias next to it is clean in the unmodified photo but has a solder smear on this unit, so U1 may have been replaced. A blue component beside the U1/C1 silkscreen in the unmodified photo is not visible on this unit (may be hidden) |
+| U2 | MAR-7 | small black plastic MMIC next to the large dark body labelled R52 (same in original-unit photos); presumably original and working, not yet inspected on this unit |
+| U1 | MAR-7 | small black plastic MMIC next to the large dark body labelled R1; presumably original and working, not yet inspected on this unit. The square pad with vias next to it is clean in the unmodified photo but has a solder smear on this unit, so U1 may have been replaced. A blue component beside the U1/C1 silkscreen in the unmodified photo is not visible on this unit (may be hidden) |
 | Q1 | 2SK878 stage | MMIC marked V81, matching the Mini-Circuits GVA-81+ (DC to 6 GHz, typically 10.0 dB gain at 2 GHz, 9.3 dB at 3 GHz, 8.7 dB at 4 GHz, P1dB about +19 dBm) |
 | Q3 | 2SK571 stage | MMIC, marking unreadable |
 | Q5 | NE900075 stage | bridged with copper foil |
@@ -144,6 +144,40 @@ The schematic was posted by a forum member in the EEVblog thread
 * The manual's level chart (U1 at +18 dB) does not agree with the MAR-7's 13.5 dB maximum, so the chart numbers
   probably include other effects.
 
+### Reference photos of original R3361A TGs (sharp photos of an unmodified A model, plus a partly overlapping set)
+
+These photos came from other owners and are not reproduced here. What they show:
+
+* **U2 and U1** are small black plastic-bodied MMICs tucked next to the large R52 and R1 bodies. The two 1206 chip
+  capacitors between them form C1. The supply feed for each uses a colour-banded axial resistor (R53 and R2) and a
+  small hand-wound choke (L11 and L1). A larger black square part with a blue marker sits between the two; it is
+  not identified.
+* **Q1, Q3 and Q5** are small ceramic-package FETs, not large flange parts. Each has a source strap that passes
+  through a U-shaped slot in the PCB and is held down by a single screw into the chassis. The big dark bodies beside each
+  FET are the drain-to-gate feedback resistors (R4, R12 and R21). Q5 is marked NEC 9000 (NE900075 per the thread).
+* **Q5 cell:** C16 (two chip capacitors in parallel) couples the drain to the THP219. The drain is fed through L9, a
+  hand-wound toroid (small black core, roughly five turns by eye) that connects to the Q6 bias stage. Around it: Q6
+  (SOT-23 PNP), a 6.8 uF 16 V tantalum (C31), chip resistors R22 to R25, R31 and R33 (470 ohm), a group of three
+  axial resistors (R26 to R29), and R32 (banded axial).
+* The **aluminium bars** between the stages are chamber walls (screw-down shield dividers), not FET clamps.
+* The **three supply wires** to the BED-015986 board land on pads labelled "...5V" (the first character hidden under the
+  wire, almost certainly +15 V), "DET" and "-15". U3 is an OP-07D, which needs both rails. So there is no separate
+  5 V rail on this board: any MMIC that wants 5 V has to be fed from +15 V through a dropper resistor (about 93 ohm
+  and 1.1 W for a GVA-84+ at 108 mA) or a small regulator, with the RF choke after it.
+* The low-frequency limit matters: the TG covers 9 kHz to 3.6 GHz, so a replacement stage must be fed through a
+  choke that still isolates at low frequencies, such as a toroid like L9. A small chip inductor tuned for 4 to 5 GHz
+  shorts the supply path at low frequencies and kills the gain.
+
+### Repair idea (not tried)
+
+Remove the bridge at the Q5 position and fit an MMIC there on a small copper slug that fits the source-strap slot:
+the slug carries the SOT-89 tab and centre lead as ground and heat path, its top level with the microstrip, with a
+single screw like the original. GVA-84+ (marking V84) is on hand as a candidate: fixed 5 V, about 108 mA, gain about
+16 dB at 3 GHz and 14.6 dB at 4 GHz, P1dB about +20.5 dBm, so it also offers output power at the last stage. It adds
+a lot of gain at low frequencies (about 24 dB at 100 MHz) that the ALC must absorb. Test first with a connectorised
+evaluation module on coax pigtails, powered from a bench supply, before committing. Check for leftover stubs from the
+removed FET matching network, and measure TG harmonics afterwards.
+
 ### Probable cause
 
 The gain tilt of the MMICs (about 2.5 dB between 2 and 4 GHz) is too small to explain a loss of more than 10 dB that
@@ -151,12 +185,16 @@ starts sharply at 2.9 GHz. The candidates, none confirmed:
 1. A gain and drive shortfall, if the bridged position was a gain stage: the ALC would have no headroom where the
    mixer output is weakest.
 2. Low YTO drive to the TG mixer at the top of its range. A 3.6 GHz output needs the YTO at about 7.67 GHz.
-3. The MMIC bias, since the bias components were designed for the FETs.
+3. The MMIC bias, since the bias components were designed for the FETs. How the V81 and the second MMIC are fed
+   (resistor value, choke, rail) is unknown; a starved MMIC would lose gain and P1dB.
 4. The low-pass filter, the mixer/output module or the detector.
 
 ### Suggested measurements
 
 All use the manual's TG failure procedure (section 6.3, pp. 6-8 to 6-10) as the starting point.
+0. DC first, before anything is modified: measure the voltage at the output pin of the V81 and of the second MMIC,
+   and across their feed resistors, to get device voltage and current (GVA-81+ wants about 5 V and 103 mA). Note the
+   positions of the GAIN1, GAIN2 and OFFSET2 trimmers on the ALC CONT board before touching anything.
 1. ALC loop voltage (and, optionally, the detector voltage at J1-9 of the output amplifier): with PRESET, TG ON, zero span, RBW 1 MHz and TG level 0 dBm, measure the Q2 emitter voltage on the
    ALC CONT board (BLC-015680). At 1.8 GHz the manual gives -3.069 V at 0 dBm, -3.013 V at -1 dBm, -2.962 V at -2 dBm,
    -2.918 V at -3 dBm and -2.894 V at -4 dBm. Repeat at 2.5, 3.0 and 3.4 GHz. A voltage running away from the 1.8 GHz
