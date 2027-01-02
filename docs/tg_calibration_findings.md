@@ -152,9 +152,12 @@ These photos came from other owners and are not reproduced here. What they show:
   capacitors between them form C1. The supply feed for each uses a colour-banded axial resistor (R53 and R2) and a
   small hand-wound choke (L11 and L1). A larger black square part with a blue marker sits between the two; it is
   not identified.
-* **Q1, Q3 and Q5** are small ceramic-package FETs, not large flange parts. Each has a source strap that passes
-  through a U-shaped slot in the PCB and is held down by a single screw into the chassis. The big dark bodies beside each
+* **Q1, Q3 and Q5** are small ceramic-package FETs. Each sits in a U-shaped slot in the PCB on a raised chassis
+  pedestal and has a source flange with a screw at each end (photos of a Q5 position with the FET removed show both
+  screws; in fitted photos the big feedback-resistor body hides one of them). The big dark bodies beside each
   FET are the drain-to-gate feedback resistors (R4, R12 and R21). Q5 is marked NEC 9000 (NE900075 per the thread).
+* **Body markings:** the big feedback-resistor bodies carry a value code: the one at Q5 reads "321" (320 ohm, matching
+  R21 in the schematic) and the neighbour at Q3 starts "49" (490 ohm).
 * **Q5 cell:** C16 (two chip capacitors in parallel) couples the drain to the THP219. The drain is fed through L9, a
   hand-wound toroid (small black core, roughly five turns by eye) that connects to the Q6 bias stage. Around it: Q6
   (SOT-23 PNP), a 6.8 uF 16 V tantalum (C31), chip resistors R22 to R25, R31 and R33 (470 ohm), a group of three
@@ -170,9 +173,9 @@ These photos came from other owners and are not reproduced here. What they show:
 
 ### Repair idea (not tried)
 
-Remove the bridge at the Q5 position and fit an MMIC there on a small copper slug that fits the source-strap slot:
-the slug carries the SOT-89 tab and centre lead as ground and heat path, its top level with the microstrip, with a
-single screw like the original. GVA-84+ (marking V84) is on hand as a candidate: fixed 5 V, about 108 mA, gain about
+Remove the bridge at the Q5 position and fit an MMIC there on a small copper slug that fits the FET slot:
+the slug carries the SOT-89 tab and centre lead as ground and heat path, its top level with the microstrip, held by
+the two original flange screws (measure the screw spacing and the slot first). GVA-84+ (marking V84) is on hand as a candidate: fixed 5 V, about 108 mA, gain about
 16 dB at 3 GHz and 14.6 dB at 4 GHz, P1dB about +20.5 dBm, so it also offers output power at the last stage. It adds
 a lot of gain at low frequencies (about 24 dB at 100 MHz) that the ALC must absorb. Test first with a connectorised
 evaluation module on coax pigtails, powered from a bench supply, before committing. Check for leftover stubs from the
