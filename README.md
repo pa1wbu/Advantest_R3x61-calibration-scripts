@@ -7,6 +7,10 @@ try it without hardware.
 
 Written by Wilko, PA1WBU, together with Claude (Anthropic).
 
+> ⚠️ **Work in progress:** the R3361B tracking-generator hardware investigation is not finished. See
+> [Tracking generator (R3361B)](#tracking-generator-r3361b) below and the running notes in
+> [docs/tg_calibration_findings.md](docs/tg_calibration_findings.md#4-conclusion-and-next-steps).
+
 ## Background
 
 The R3261A / R3361A (to 2.6 GHz) can be turned into the B model (to 3.6 GHz) by changing the model code in the
